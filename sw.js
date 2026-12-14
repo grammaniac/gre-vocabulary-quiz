@@ -5,15 +5,15 @@
    - install은 HTTP 캐시를 우회(reload)해 항상 원본에서 받는다
    배포 시 CACHE_VERSION과 index.html의 자산 ?v= 를 함께 올린다. */
 
-const CACHE_VERSION = "gv-v15";
+const CACHE_VERSION = "gv-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./css/app.css?v=15",
-  "./js/app.js?v=15",
-  "./js/vocab-data.js?v=15",
-  "./js/ko-grading-data.js?v=15",
-  "./js/grader.js?v=15",
+  "./css/app.css?v=16",
+  "./js/app.js?v=16",
+  "./js/vocab-data.js?v=16",
+  "./js/ko-grading-data.js?v=16",
+  "./js/grader.js?v=16",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

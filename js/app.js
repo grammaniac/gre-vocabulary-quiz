@@ -407,11 +407,34 @@ function flashAnswer(known) {
 }
 
 /* ── 7b. 객관식 ── */
+// 오답 보기 3개. 정답(또는 이미 고른 보기)과 한글 뜻이 하나라도 겹치는 단어는 뺀다 —
+// 뜻이 같은 단어가 한 문제에 같이 나오면 맞는 답을 골라도 오답 처리되기 때문.
+const MEANING_UNITS = new Map();
+function meaningUnits(w) {
+  if (!MEANING_UNITS.has(w.cn)) {
+    MEANING_UNITS.set(w.cn, new Set([meaningText(w).trim(), ...KoGrader.parseMeaningUnits(w.meaning)]));
+  }
+  return MEANING_UNITS.get(w.cn);
+}
+function pickDistractors(w, count = 3) {
+  const picked = [w];
+  const clashes = (x) => picked.some((p) => {
+    if (p.cn === x.cn || p.word === x.word) return true;
+    const pu = meaningUnits(p);
+    for (const u of meaningUnits(x)) if (pu.has(u)) return true;
+    return false;
+  });
+  for (const pool of [BY_DAY[w.ch], VOCAB]) { // 같은 Day 우선, 모자라면 전체에서
+    for (const x of shuffle(pool)) {
+      if (picked.length > count) break;
+      if (!clashes(x)) picked.push(x);
+    }
+  }
+  return picked.slice(1);
+}
 function renderMcq(w) {
   const dir = SETTINGS.dir = $("dir-sel") ? $("dir-sel").value : SETTINGS.dir;
-  const sameDay = BY_DAY[w.ch].filter((x) => x.cn !== w.cn);
-  const others = shuffle(sameDay.length >= 3 ? sameDay : VOCAB.filter((x) => x.cn !== w.cn)).slice(0, 3);
-  const opts = shuffle([w, ...others]);
+  const opts = shuffle([w, ...pickDistractors(w)]);
   const qHtml = dir === "e2k"
     ? `<div class="mcq-word serif">${esc(w.word)}</div>${w.ipa ? `<div class="mcq-ipa">${esc(w.ipa)}</div>` : ""}`
     : `<div class="mcq-meaning-q">${w.meaning}</div>`;
